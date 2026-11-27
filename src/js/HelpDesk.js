@@ -11,6 +11,7 @@ export default class HelpDesk {
     this.ticketService = ticketService;
     this.tickets = [];
     this.editingId = null; 
+    this.editingTicket = null;
 
     this.form = new TicketForm();
     this.form.render();
@@ -22,6 +23,7 @@ export default class HelpDesk {
 
     this.container.querySelector(".btn-add").addEventListener("click", () => {
       this.editingId = null;
+      this.editingTicket = null;
       this.form.show("Добавить тикет");
     });
 
@@ -35,7 +37,14 @@ export default class HelpDesk {
       }
 
       if (this.editingId) {
-        this.ticketService.update(this.editingId, data, (err) => {
+
+        const updatedData = {
+          name: data.name,
+          description: data.description,
+          status: this.editingTicket.status,
+        };
+
+        this.ticketService.update(this.editingId, updatedData, (err) => {
           if (err) {
             console.error("Ошибка обновления:", err);
             return;
@@ -44,7 +53,13 @@ export default class HelpDesk {
           this.loadTickets();
         });
       } else {
-        this.ticketService.create(data, (err) => {
+
+        const newTicketData = {
+          ...data,
+          status: false,
+        };  
+
+        this.ticketService.create(newTicketData, (err) => {
           if (err) {
             console.error("Ошибка создания:", err);
             return;
@@ -118,6 +133,7 @@ export default class HelpDesk {
 
   openEditForm(ticket) {
     this.editingId = ticket.id;
+    this.editingTicket = ticket;
 
     this.ticketService.get(ticket.id, (err, data) => {
       if (err) {

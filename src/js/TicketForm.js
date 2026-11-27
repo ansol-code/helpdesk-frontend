@@ -57,7 +57,6 @@ export default class TicketForm {
     return {
       name: this.element.querySelector(".input-name").value.trim(),
       description: this.element.querySelector(".input-description").value.trim(),
-      status: false, 
     };
   }
 }
